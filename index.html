@@ -174,11 +174,26 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 16px;
-        padding: 20px;
+        gap: 14px;
+        padding: 16px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
+      }
+
+      .card-thumb {
+        width: 100%;
+        height: 112px;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: #121418;
+      }
+
+      .card-thumb svg {
+        width: 100%;
+        height: 100%;
+        display: block;
       }
 
       .card-top {
@@ -315,10 +330,63 @@
     </div>
 
     <script>
+      const THUMBS = {
+        spotify: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="120" fill="#121418"/>
+          <rect x="28" y="28" width="96" height="64" rx="8" fill="#1b1f25" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="40" y="42" width="52" height="6" rx="3" fill="#3a414d"/>
+          <rect x="40" y="56" width="72" height="5" rx="2.5" fill="#2b303a"/>
+          <rect x="40" y="68" width="60" height="5" rx="2.5" fill="#2b303a"/>
+          <path d="M138 52h44m0 0-8-8m8 8-8 8" stroke="#1db954" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M182 70h-44m0 0 8-8m-8 8 8 8" stroke="#1db954" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>
+          <rect x="196" y="28" width="96" height="64" rx="8" fill="#1b1f25" stroke="rgba(29,185,84,0.35)"/>
+          <rect x="208" y="42" width="52" height="6" rx="3" fill="#1db954"/>
+          <rect x="208" y="56" width="72" height="5" rx="2.5" fill="#2b303a"/>
+          <rect x="208" y="68" width="60" height="5" rx="2.5" fill="#2b303a"/>
+        </svg>`,
+        spritzmarks: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b2319"/>
+              <stop offset="100%" stop-color="#1c1518"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="120" fill="url(#sun)"/>
+          <circle cx="256" cy="36" r="22" fill="#ff7a3d" opacity="0.85"/>
+          <rect x="24" y="24" width="84" height="72" rx="8" fill="#181a1f" stroke="rgba(255,255,255,0.1)"/>
+          <rect x="34" y="36" width="44" height="6" rx="3" fill="#ff7a3d"/>
+          <rect x="34" y="50" width="64" height="5" rx="2.5" fill="#323741"/>
+          <rect x="34" y="62" width="52" height="5" rx="2.5" fill="#323741"/>
+          <rect x="34" y="74" width="58" height="5" rx="2.5" fill="#323741"/>
+          <rect x="120" y="24" width="84" height="72" rx="8" fill="#181a1f" stroke="rgba(255,255,255,0.1)"/>
+          <rect x="130" y="36" width="48" height="6" rx="3" fill="#f5b971"/>
+          <rect x="130" y="50" width="60" height="5" rx="2.5" fill="#323741"/>
+          <rect x="130" y="62" width="50" height="5" rx="2.5" fill="#323741"/>
+        </svg>`,
+        clearperms: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="120" fill="#121418"/>
+          <path d="M96 24l36 12v24c0 22-15 36-36 42-21-6-36-20-36-42V36l36-12z" fill="#1b222c" stroke="#4f8cff" stroke-width="2"/>
+          <path d="M84 60l8 8 18-18" stroke="#4f8cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="156" y="36" width="120" height="10" rx="5" fill="#232832"/>
+          <rect x="156" y="56" width="96" height="8" rx="4" fill="#1d222b"/>
+          <rect x="156" y="74" width="108" height="8" rx="4" fill="#1d222b"/>
+        </svg>`,
+        wordpress: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="120" fill="#121418"/>
+          <rect x="40" y="26" width="72" height="68" rx="8" fill="#1b1f25" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="124" y="26" width="72" height="68" rx="8" fill="#1b1f25" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="208" y="26" width="72" height="68" rx="8" fill="#1b1f25" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="52" y="42" width="48" height="6" rx="3" fill="#3a414d"/>
+          <rect x="136" y="42" width="48" height="6" rx="3" fill="#3a414d"/>
+          <rect x="220" y="42" width="48" height="6" rx="3" fill="#3a414d"/>
+        </svg>`,
+      };
+
       // Edit this list anytime to add new Chrome extensions or WordPress plugins
       const TOOLS = [
         {
           name: "Spotify Transfer",
+          thumb: "spotify",
           category: "chrome",
           categoryLabel: "Chrome Extension",
           status: "Live",
@@ -328,27 +396,30 @@
           primaryUrl: "https://github.com/aalassi",
         },
         {
-          name: "Chrome Extension #1",
+          name: "SpritzMarks — Sunset Bookmark Studio",
+          thumb: "spritzmarks",
           category: "chrome",
           categoryLabel: "Chrome Extension",
           status: "Live",
           description:
-            "Available on the Chrome Web Store. Edit this title and description in index.html to match your extension.",
+            "Organize Chrome bookmarks into sunset boards with drag & drop, quick save, custom themes, multi-language support, and 100% local storage.",
           primaryLabel: "Chrome Web Store",
-          primaryUrl: "https://chromewebstore.google.com/detail/jkglcnnjchhoaihikhggnehgllpjcgpc",
+          primaryUrl: "https://chromewebstore.google.com/detail/spritzmarks-%E2%80%94-sunset-book/jkglcnnjchhoaihikhggnehgllpjcgpc",
         },
         {
-          name: "Chrome Extension #2",
+          name: "ClearPerms — Extension Permission Explainer",
+          thumb: "clearperms",
           category: "chrome",
           categoryLabel: "Chrome Extension",
           status: "Live",
           description:
-            "Available on the Chrome Web Store. Edit this title and description in index.html to match your extension.",
+            "Explains Chrome extension permissions in plain language so you know what your installed extensions can actually access.",
           primaryLabel: "Chrome Web Store",
           primaryUrl: "https://chromewebstore.google.com/detail/kocpgiphhpcmbkhmihnokjbailjifblf",
         },
         {
           name: "WordPress Plugins",
+          thumb: "wordpress",
           category: "wordpress",
           categoryLabel: "WordPress",
           status: "Coming soon",
@@ -369,6 +440,7 @@
             (t) => `
           <article class="card">
             <div class="card-top">
+              <div class="card-thumb">${THUMBS[t.thumb] || ""}</div>
               <div class="card-meta">
                 <span>${t.categoryLabel}</span>
                 <span class="status">
